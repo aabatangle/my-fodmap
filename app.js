@@ -180,6 +180,45 @@ function closeForm() {
   els.cfId.value = "";
 }
 
+function getSearchTier(item, ov, category, q) {
+  if (!q) return null;
+
+  const name = String(item.name || "").toLowerCase().trim();
+  const cat = String(category || "").toLowerCase();
+  const subtypes = (item.fodmap_types || []).map(t => String(t).toLowerCase());
+  const note = String((ov && ov.note) || "").toLowerCase();
+  const swaps = (item.alternatives || item.substitutes || []).map(s => String(s).toLowerCase());
+  const notesText = item.reasons || item.notes || item.reason;
+  const notes = (Array.isArray(notesText) ? notesText.join(" ") : String(notesText || "")).toLowerCase();
+
+  if (name === q) return 0;
+  if (name.startsWith(q)) return 1;
+  if (name.includes(q)) return 2;
+  if (
+    cat.includes(q) ||
+    subtypes.some(t => t.includes(q)) ||
+    note.includes(q)
+  ) {
+    return 3;
+  }
+  if (
+    swaps.some(s => s.includes(q)) ||
+    notes.includes(q)
+  ) {
+    return 4;
+  }
+
+  return null;
+}
+
+function getTieScore(item, ov, q) {
+  if (!q) return 0;
+  let tie = 0;
+  if (item._isCustom || item._custom || item.custom) tie += 2;
+  if (String((ov && ov.note) || "").toLowerCase().includes(q)) tie += 1;
+  return tie;
+}
+
 function render() {
   const all = getAllItems();
   populateCategories(all);
@@ -187,38 +226,42 @@ function render() {
   const q = state.query.trim().toLowerCase();
   const activeTriggers = new Set(state.user.triggers.map(t => t.toLowerCase()));
 
-  const filtered = all.filter(item => {
-    const rating = normalizeRating(item);
-    const category = getCategoryLabel(item);
-    const ov = state.user.overrides[item._key] || { status: "default", note: "" };
-    const status = ov.status || "default";
+  const ranked = all
+    .map(item => {
+      const rating = normalizeRating(item);
+      const category = getCategoryLabel(item);
+      const ov = state.user.overrides[item._key] || { status: "default", note: "" };
+      const status = ov.status || "default";
 
-    if (state.rating !== "all" && rating !== state.rating) return false;
-    if (state.category !== "all" && category !== state.category) return false;
-    if (state.personal !== "all" && status !== state.personal) return false;
+      if (state.rating !== "all" && rating !== state.rating) return null;
+      if (state.category !== "all" && category !== state.category) return null;
+      if (state.personal !== "all" && status !== state.personal) return null;
 
-    if (activeTriggers.size > 0) {
-      const types = (item.fodmap_types || []).map(t => String(t).toLowerCase());
-      if (types.some(t => activeTriggers.has(t))) return false;
-    }
+      if (activeTriggers.size > 0) {
+        const types = (item.fodmap_types || []).map(t => String(t).toLowerCase());
+        if (types.some(t => activeTriggers.has(t))) return null;
+      }
 
-    if (!q) return true;
-    const hay = [
-      item.name,
-      category,
-      item.serving,
-      ov.note,
-      status,
-      item.reasons,
-      item.notes,
-      ...(item.fodmap_types || []),
-      ...(item.alternatives || item.substitutes || [])
-    ]
-      .filter(Boolean)
-      .join(" ")
-      .toLowerCase();
-    return hay.includes(q);
-  });
+      if (!q) {
+        return { item, tier: 99, tie: 0 };
+      }
+
+      const tier = getSearchTier(item, ov, category, q);
+      if (tier === null) return null;
+
+      return { item, tier, tie: getTieScore(item, ov, q) };
+    })
+    .filter(Boolean);
+
+  if (q) {
+    ranked.sort((a, b) =>
+      a.tier - b.tier ||
+      b.tie - a.tie ||
+      String(a.item.name || "").localeCompare(String(b.item.name || ""))
+    );
+  }
+
+  const filtered = ranked.map(entry => entry.item);
 
   const customCount = state.user.customFoods.length;
   const overrideCount = Object.values(state.user.overrides).filter(o => (o && o.status && o.status !== "default") || (o && o.note)).length;
