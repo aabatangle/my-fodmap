@@ -95,3 +95,134 @@ input[type="search"], select {
   font-size: 0.92rem;
   color: var(--muted);
 }
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.toolbar, .form-actions, .card-actions, .override-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.btn, .btn-link {
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn {
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--border);
+  background: var(--text);
+  color: var(--bg);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.btn-danger {
+  background: var(--high-bg);
+  color: var(--high-fg);
+  border-color: transparent;
+}
+
+.btn-link {
+  margin-top: 0.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  text-decoration: underline;
+}
+
+.panel, .triggers-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0.9rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.form-grid input, .form-grid select, .form-grid textarea, .override-note {
+  width: 100%;
+  padding: 0.55rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.span-2 { grid-column: 1 / -1; }
+
+.filter-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.5rem;
+}
+
+.trigger-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.9rem;
+  margin-top: 0.6rem;
+}
+
+.trigger-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+}
+
+.badges { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+
+.p-badge {
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--border);
+  color: var(--text);
+}
+
+.p-badge.safe { background: var(--low-bg); color: var(--low-fg); }
+.p-badge.caution { background: var(--mod-bg); color: var(--mod-fg); }
+.p-badge.trigger { background: var(--high-bg); color: var(--high-fg); }
+
+.override-box {
+  margin-top: 0.65rem;
+  padding-top: 0.65rem;
+  border-top: 1px dashed var(--border);
+  display: grid;
+  gap: 0.45rem;
+}
+
+.personal-note {
+  margin: 0.4rem 0 0;
+  font-size: 0.9rem;
+  font-style: italic;
+  color: var(--text);
+}

@@ -8,20 +8,91 @@
 </head>
 <body>
   <main class="app">
-    <h1>My FODMAP Guide</h1>
-    <p id="statusText" class="meta">Loading foods…</p>
+    <header class="app-header">
+      <div>
+        <h1>My FODMAP Guide</h1>
+        <p id="statusText" class="meta">Loading foods…</p>
+      </div>
+      <div class="toolbar">
+        <button id="toggleAddBtn" type="button" class="btn">+ Add Food</button>
+        <button id="exportBtn" type="button" class="btn btn-secondary">Export JSON</button>
+        <label class="btn btn-secondary file-btn">
+          Import JSON
+          <input id="importInput" type="file" accept="application/json,.json" hidden>
+        </label>
+      </div>
+    </header>
+
+    <section id="customFormPanel" class="panel" hidden>
+      <h2 id="formTitle">Add Custom Food</h2>
+      <form id="customFoodForm" class="form-grid">
+        <input id="cfId" type="hidden">
+        <label>
+          Name *
+          <input id="cfName" type="text" required placeholder="e.g. Trader Joe's GF Bagel">
+        </label>
+        <label>
+          Category
+          <input id="cfCategory" type="text" placeholder="e.g. Pantry / Staples">
+        </label>
+        <label>
+          Baseline Level
+          <select id="cfLevel">
+            <option value="low">Low</option>
+            <option value="moderate">Moderate</option>
+            <option value="high">High</option>
+          </select>
+        </label>
+        <label>
+          Serving / Portions
+          <input id="cfServing" type="text" placeholder="e.g. 1/2 bagel (45g)">
+        </label>
+        <label>
+          FODMAP Subtypes (comma-separated)
+          <input id="cfSubtypes" type="text" placeholder="fructans, gos">
+        </label>
+        <label>
+          Safe Swaps (comma-separated)
+          <input id="cfSwaps" type="text" placeholder="Rice cakes, Sourdough spelt">
+        </label>
+        <label class="span-2">
+          Notes
+          <textarea id="cfNotes" rows="2" placeholder="Brand notes, reintroduction reactions…"></textarea>
+        </label>
+        <div class="form-actions span-2">
+          <button type="submit" class="btn">Save Food</button>
+          <button id="cancelFormBtn" type="button" class="btn btn-secondary">Cancel</button>
+        </div>
+      </form>
+    </section>
 
     <section class="controls" aria-label="Search and filters">
-      <input id="searchInput" type="search" placeholder="Search food, subtype, or swap…" autocomplete="off">
-      <select id="ratingFilter" aria-label="Filter by FODMAP level">
-        <option value="all">All ratings</option>
-        <option value="low">Low</option>
-        <option value="moderate">Moderate</option>
-        <option value="high">High</option>
-      </select>
-      <select id="categoryFilter" aria-label="Filter by category">
-        <option value="all">All categories</option>
-      </select>
+      <input id="searchInput" type="search" placeholder="Search food, subtype, swap, or personal notes…" autocomplete="off">
+      <div class="filter-row">
+        <select id="ratingFilter" aria-label="Filter by FODMAP level">
+          <option value="all">All baseline levels</option>
+          <option value="low">Low</option>
+          <option value="moderate">Moderate</option>
+          <option value="high">High</option>
+        </select>
+        <select id="categoryFilter" aria-label="Filter by category">
+          <option value="all">All categories</option>
+        </select>
+        <select id="personalFilter" aria-label="Filter by personal status">
+          <option value="all">All personal statuses</option>
+          <option value="safe">Safe for me</option>
+          <option value="caution">Caution</option>
+          <option value="trigger">Trigger</option>
+          <option value="untested">Untested</option>
+          <option value="default">Default (no override)</option>
+        </select>
+      </div>
+
+      <details class="triggers-box">
+        <summary>My Triggers (hide foods containing checked subtypes)</summary>
+        <div id="triggerChecks" class="trigger-grid"></div>
+        <button id="clearTriggersBtn" type="button" class="btn-link">Clear trigger filters</button>
+      </details>
     </section>
 
     <section id="foodList" class="cards" aria-live="polite"></section>
