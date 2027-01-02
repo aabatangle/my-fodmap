@@ -1,0 +1,41 @@
+name: Sync Upstream FODMAP Data
+
+on:
+  schedule:
+    # Runs Mondays at 07:00 UTC (1 hour after ts-sz/fodmap-data's 06:00 UTC sync)
+    - cron: '0 7 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Fetch and validate upstream fodmap.json
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/ts-sz/fodmap-data/main/fodmap.json -o fodmap.json.tmp
+          node -e '
+            const fs = require("fs");
+            const data = JSON.parse(fs.readFileSync("fodmap.json.tmp", "utf8"));
+            if (!Array.isArray(data) || data.length === 0) {
+              throw new Error("Expected a non-empty JSON array");
+            }
+          '
+          mv fodmap.json.tmp fodmap.json
+
+      - name: Commit and push if changed
+        run: |
+          if [ -n "$(git status --porcelain fodmap.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add fodmap.json
+            git commit -m "chore: sync fodmap.json from ts-sz/fodmap-data"
+            git push
+          else
+            echo "No upstream changes in fodmap.json."
+          fi
